@@ -8,8 +8,6 @@ Built using Python, Scikit-Learn and Streamlit, this application allows users to
 
 🚀 **https://kani-titanic-survival-predictor.streamlit.app/**
 
-> Replace `YOUR-APP-NAME` with your actual Streamlit Community Cloud app URL after deployment.
-
 ## 📌 Project Overview
 
 This project converts a trained Machine Learning model into an interactive web application.
@@ -122,7 +120,7 @@ Add your application screenshots here.
 
 The application is deployed using **Streamlit Community Cloud** and hosted through a GitHub repository.
 
-**Live Application:**https://kani-titanic-survival-predictor.streamlit.app/
+**Live Application:** https://kani-titanic-survival-predictor.streamlit.app/
 
 ## 🎯 Learning Outcomes
 
