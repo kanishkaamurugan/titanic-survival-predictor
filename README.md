@@ -6,7 +6,7 @@ Built using Python, Scikit-Learn and Streamlit, this application allows users to
 
 ## 🌐 Live Demo
 
-🚀 **https://kani-titanic-survival-predictor.streamlit.app/**
+🚀 **https://kani-titanic-survival-predictor03.streamlit.app/**
 
 ## 📌 Project Overview
 
@@ -120,7 +120,7 @@ Add your application screenshots here.
 
 The application is deployed using **Streamlit Community Cloud** and hosted through a GitHub repository.
 
-**Live Application:** https://kani-titanic-survival-predictor.streamlit.app/
+**Live Application:** https://kani-titanic-survival-predictor03.streamlit.app/
 
 ## 🎯 Learning Outcomes
 
