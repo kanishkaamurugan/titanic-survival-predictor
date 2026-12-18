@@ -2,6 +2,7 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import sklearn
 
 # -----------------------------------------
 # PAGE CONFIGURATION
@@ -164,6 +165,10 @@ div[data-testid="stSlider"] [data-testid="stTickBarMax"] {
     margin-top: 35px;
 }
 
+div[data-testid="stAlert"] {
+    border-radius: 12px;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -192,6 +197,7 @@ st.markdown(
 hero_left, hero_right = st.columns([1.2, 1], gap="large")
 
 with hero_left:
+
     st.markdown(
         '<div class="hero-title">TITANIC<br>SURVIVAL<br>PREDICTOR</div>',
         unsafe_allow_html=True
@@ -209,6 +215,7 @@ with hero_left:
     st.caption("⚓ Explore the past through the power of AI")
 
 with hero_right:
+
     st.image(
         "https://commons.wikimedia.org/wiki/Special:FilePath/Titanic_Sn1912.jpg",
         caption="RMS Titanic at Southampton, 1912",
@@ -229,7 +236,9 @@ st.markdown(
 )
 
 st.markdown(
-    '<div class="section-description">Enter the passenger details to generate a survival prediction.</div>',
+    '<div class="section-description">'
+    'Enter the passenger details to generate a survival prediction.'
+    '</div>',
     unsafe_allow_html=True
 )
 
@@ -238,6 +247,7 @@ with st.container(border=True):
     col1, col2 = st.columns(2, gap="large")
 
     with col1:
+
         st.markdown("### 🎫 Travel Details")
 
         pclass = st.selectbox(
@@ -260,6 +270,7 @@ with st.container(border=True):
         )
 
     with col2:
+
         st.markdown("### 👤 Personal Details")
 
         sex = st.radio(
@@ -281,20 +292,24 @@ st.write("")
 
 
 # -----------------------------------------
-# PREDICTION SECTION
+# PREDICTION BUTTON
 # -----------------------------------------
 
 predict_col, info_col = st.columns([1.2, 1])
 
 with predict_col:
+
     predict_clicked = st.button(
         "🚀  PREDICT SURVIVAL",
         use_container_width=True
     )
 
 with info_col:
+
     st.markdown(
-        '<p style="color:#A9C5DF;padding-top:12px;">AI-powered survival prediction</p>',
+        '<p style="color:#A9C5DF;padding-top:12px;">'
+        'AI-powered survival prediction'
+        '</p>',
         unsafe_allow_html=True
     )
 
@@ -306,19 +321,45 @@ with info_col:
 if predict_clicked:
 
     try:
+
+        # Load saved model
         model = load_model()
 
+        # Convert gender into numerical format.
+        # IMPORTANT: This encoding must match model training.
         sex_value = 1 if sex == "Female" else 0
 
+        # Prepare input data
         input_data = pd.DataFrame(
             [[pclass, sex_value, age, fare]],
             columns=FEATURES
         )
 
+        # Generate prediction
         prediction = model.predict(input_data)[0]
 
-        probability = model.predict_proba(input_data)[0][1]
+        # Get survival probability for class 1
+        if not hasattr(model, "predict_proba"):
+            st.error(
+                "This model does not support probability prediction."
+            )
+            st.stop()
 
+        probabilities = model.predict_proba(input_data)[0]
+
+        classes = list(model.classes_)
+
+        if 1 not in classes:
+            st.error(
+                "The loaded model does not contain survival class 1."
+            )
+            st.stop()
+
+        survival_index = classes.index(1)
+
+        probability = float(probabilities[survival_index])
+
+        # Display results
         st.divider()
 
         st.markdown(
@@ -330,6 +371,12 @@ if predict_clicked:
 
         with result_col:
 
+            status = (
+                "✓ Likely to Survive"
+                if prediction == 1
+                else "✕ Unlikely to Survive"
+            )
+
             st.markdown(f"""
             <div class="result-card">
                 <div class="result-label">
@@ -339,12 +386,12 @@ if predict_clicked:
                     {probability:.1%}
                 </div>
                 <div class="result-status">
-                    {"✓ Likely to Survive" if prediction == 1 else "✕ Unlikely to Survive"}
+                    {status}
                 </div>
             </div>
             """, unsafe_allow_html=True)
 
-            st.progress(float(probability))
+            st.progress(probability)
 
         with detail_col:
 
@@ -371,10 +418,23 @@ if predict_clicked:
         )
 
     except FileNotFoundError:
-        st.error("model.joblib was not found. Check your project folder.")
+
+        st.error(
+            "model.joblib was not found. "
+            "Please check that the model file exists in your project folder."
+        )
 
     except Exception as e:
-        st.error(f"Prediction error: {e}")
+
+        st.error("Unable to generate prediction.")
+
+        st.code(str(e))
+
+        st.info(
+            "If the error mentions cinit(), DecisionTree, or model loading, "
+            "check whether the saved model and installed Scikit-learn "
+            "versions are compatible."
+        )
 
 
 # -----------------------------------------
